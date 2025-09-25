@@ -14,6 +14,7 @@ import CategoryGrid from '@/components/category-grid';
 import type { Tour } from '@/lib/types';
 import { tours, featuredTours, nearbyTours, categories } from '@/lib/tours';
 import { Flame, MapPin, LayoutGrid, Heart } from 'lucide-react';
+import AuthButton from '@/components/auth-button';
 
 export default function HomePage() {
   const [currentTour, setCurrentTour] = useState<Tour | null>(null);
@@ -62,6 +63,7 @@ export default function HomePage() {
               TourGuide
             </h1>
           </div>
+          <AuthButton />
         </div>
       </header>
 
