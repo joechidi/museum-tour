@@ -11,10 +11,10 @@ interface CategoryGridProps {
   tours: Tour[];
   onPlayTour: (tour: Tour) => void;
   onToggleSave: (tour: Tour) => void;
-  savedTours: Tour[];
+  isTourSaved: (tourId: string) => boolean;
 }
 
-export default function CategoryGrid({ categories, tours, ...rest }: CategoryGridProps) {
+export default function CategoryGrid({ categories, tours, isTourSaved, ...rest }: CategoryGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const filteredTours = selectedCategory
@@ -56,7 +56,7 @@ export default function CategoryGrid({ categories, tours, ...rest }: CategoryGri
           </Badge>
         ))}
       </div>
-      <TourGrid tours={filteredTours} {...rest} />
+      <TourGrid tours={filteredTours} isTourSaved={isTourSaved} {...rest} />
     </div>
   );
 }

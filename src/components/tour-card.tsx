@@ -129,7 +129,7 @@ export default function TourCard({ tour, onPlay, onToggleSave, isSaved }: TourCa
       </CardHeader>
       <CardContent className="flex-1 p-4">
         <Badge variant="secondary" className="mb-2 bg-accent/20 text-accent-foreground/80 font-semibold">
-          {tour.category.emoji} {tour.category.name}
+          {tour.category?.emoji} {tour.category?.name}
         </Badge>
         <CardTitle className="mb-2 font-headline text-xl leading-tight">{tour.title}</CardTitle>
         <div className="flex items-center space-x-4 text-sm text-muted-foreground">

@@ -5,10 +5,10 @@ interface TourGridProps {
   tours: Tour[];
   onPlayTour: (tour: Tour) => void;
   onToggleSave: (tour: Tour) => void;
-  savedTours: Tour[];
+  isTourSaved: (tourId: string) => boolean;
 }
 
-export default function TourGrid({ tours, onPlayTour, onToggleSave, savedTours }: TourGridProps) {
+export default function TourGrid({ tours, onPlayTour, onToggleSave, isTourSaved }: TourGridProps) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {tours.map(tour => (
@@ -17,7 +17,7 @@ export default function TourGrid({ tours, onPlayTour, onToggleSave, savedTours }
           tour={tour}
           onPlay={onPlayTour}
           onToggleSave={onToggleSave}
-          isSaved={savedTours.some(t => t.id === tour.id)}
+          isSaved={isTourSaved(tour.id)}
         />
       ))}
     </div>

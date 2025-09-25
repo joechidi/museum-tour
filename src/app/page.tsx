@@ -1,33 +1,50 @@
 "use client";
 
-import { useState } from 'react';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { Card, CardContent } from '@/components/ui/card';
-import TourGrid from '@/components/tour-grid';
+import { useState, useMemo } from 'react';
 import AudioPlayer from '@/components/audio-player';
-import CategoryGrid from '@/components/category-grid';
 import type { Tour } from '@/lib/types';
-import { tours, featuredTours, nearbyTours, categories } from '@/lib/tours';
 import { Flame, MapPin, LayoutGrid, Heart } from 'lucide-react';
 import AuthButton from '@/components/auth-button';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger } from '@/components/ui/sidebar';
+import TourGrid from '@/components/tour-grid';
+import { Card, CardContent } from '@/components/ui/card';
+import CategoryGrid from '@/components/category-grid';
+import { useCollection, useFirestore, useUser, useMemoFirebase, setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function HomePage() {
   const [currentTour, setCurrentTour] = useState<Tour | null>(null);
-  const [myTours, setMyTours] = useState<Tour[]>([]);
+  const [activeTab, setActiveTab] = useState('featured');
+  const firestore = useFirestore();
+  const { user } = useUser();
 
-  const isTourSaved = (tourId: string) => myTours.some(t => t.id === tourId);
+  const toursQuery = useMemoFirebase(() => collection(firestore, 'tours'), [firestore]);
+  const { data: tours, isLoading: toursLoading } = useCollection<Tour>(toursQuery);
+
+  const categoriesQuery = useMemoFirebase(() => collection(firestore, 'categories'), [firestore]);
+  const { data: categories, isLoading: categoriesLoading } = useCollection(categoriesQuery);
+  
+  const userToursQuery = useMemoFirebase(() => user ? collection(firestore, `users/${user.uid}/userTours`) : null, [firestore, user]);
+  const { data: userTours } = useCollection(userToursQuery);
+
+  const savedTours = useMemo(() => {
+    if (!tours || !userTours) return [];
+    const savedTourIds = new Set(userTours.filter(ut => ut.saved).map(ut => ut.tourId));
+    return tours.filter(tour => savedTourIds.has(tour.id));
+  }, [tours, userTours]);
+
+  const isTourSaved = (tourId: string) => {
+    return userTours?.some(t => t.tourId === tourId && t.saved) ?? false;
+  }
 
   const handleToggleSaveTour = (tour: Tour) => {
-    setMyTours(prev =>
-      isTourSaved(tour.id)
-        ? prev.filter(t => t.id !== tour.id)
-        : [...prev, tour]
-    );
+    if (!user) return; // Or prompt to login
+    const userTourRef = doc(firestore, `users/${user.uid}/userTours`, tour.id);
+    if (isTourSaved(tour.id)) {
+      deleteDocumentNonBlocking(userTourRef);
+    } else {
+      setDocumentNonBlocking(userTourRef, { userId: user.uid, tourId: tour.id, saved: true, downloaded: false }, { merge: true });
+    }
   };
 
   const handlePlayTour = (tour: Tour) => {
@@ -35,102 +52,109 @@ export default function HomePage() {
   };
 
   const handleNext = () => {
-    if (!currentTour) return;
+    if (!currentTour || !tours) return;
     const currentIndex = tours.findIndex(t => t.id === currentTour.id);
     const nextIndex = (currentIndex + 1) % tours.length;
     setCurrentTour(tours[nextIndex]);
   };
 
   const handlePrev = () => {
-    if (!currentTour) return;
+    if (!currentTour || !tours) return;
     const currentIndex = tours.findIndex(t => t.id === currentTour.id);
     const prevIndex = (currentIndex - 1 + tours.length) % tours.length;
     setCurrentTour(tours[prevIndex]);
   };
 
+  const featuredTours = useMemo(() => tours?.slice(0, 4) || [], [tours]);
+  const nearbyTours = useMemo(() => tours?.slice(4, 8) || [], [tours]);
+
+  const renderContent = () => {
+    if (toursLoading || categoriesLoading) {
+      return <div className="flex h-64 items-center justify-center"><p>Loading tours...</p></div>;
+    }
+    
+    switch (activeTab) {
+      case 'featured':
+        return <TourGrid tours={featuredTours} onPlayTour={handlePlayTour} onToggleSave={handleToggleSaveTour} isTourSaved={isTourSaved} />;
+      case 'nearby':
+        return <TourGrid tours={nearbyTours} onPlayTour={handlePlayTour} onToggleSave={handleToggleSaveTour} isTourSaved={isTourSaved} />;
+      case 'categories':
+        return <CategoryGrid categories={categories || []} tours={tours || []} onPlayTour={handlePlayTour} onToggleSave={handleToggleSaveTour} isTourSaved={isTourSaved} />;
+      case 'my-tours':
+        return savedTours.length > 0 ? (
+          <TourGrid tours={savedTours} onPlayTour={handlePlayTour} onToggleSave={handleToggleSaveTour} isTourSaved={isTourSaved} />
+        ) : (
+          <Card className="flex h-64 items-center justify-center border-dashed">
+            <CardContent className="p-6 text-center text-muted-foreground">
+              <Heart className="mx-auto h-12 w-12" />
+              <h3 className="mt-4 text-lg font-semibold">No Saved Tours Yet</h3>
+              <p className="mt-1 text-sm">Save your favorite tours to find them here.</p>
+            </CardContent>
+          </Card>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background pb-32">
-      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-          <div className="flex items-center gap-3">
-             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary">
-                <path d="M10 3L8 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M16 3L14 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M3 8.5L21 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M3 15.5L21 18.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
-              TourGuide
-            </h1>
-          </div>
-          <AuthButton />
-        </div>
-      </header>
-
-      <main className="flex-1">
-        <div className="container mx-auto px-4 py-8 md:px-6">
-          <Tabs defaultValue="featured" className="w-full">
-            <TabsList className="grid h-14 w-full grid-cols-2 rounded-lg bg-muted/50 p-1 sm:grid-cols-4 sm:h-12">
-              <TabsTrigger value="featured" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+      <Sidebar>
+        <SidebarContent>
+          <SidebarHeader>
+            <div className="flex items-center gap-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-primary">
+                  <path d="M10 3L8 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M16 3L14 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M3 8.5L21 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M3 15.5L21 18.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <h1 className="font-headline text-2xl font-bold tracking-tight text-foreground">
+                TourGuide
+              </h1>
+            </div>
+          </SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('featured')} isActive={activeTab === 'featured'}>
                 <Flame className="mr-2 h-5 w-5" /> Featured
-              </TabsTrigger>
-              <TabsTrigger value="nearby" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('nearby')} isActive={activeTab === 'nearby'}>
                 <MapPin className="mr-2 h-5 w-5" /> Nearby
-              </TabsTrigger>
-              <TabsTrigger value="categories" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('categories')} isActive={activeTab === 'categories'}>
                 <LayoutGrid className="mr-2 h-5 w-5" /> Categories
-              </TabsTrigger>
-              <TabsTrigger value="my-tours" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={() => setActiveTab('my-tours')} isActive={activeTab === 'my-tours'}>
                 <Heart className="mr-2 h-5 w-5" /> My Tours
-              </TabsTrigger>
-            </TabsList>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
+          <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
+            <div className="flex items-center gap-2">
+              <SidebarTrigger className="md:hidden"/>
+              <h2 className="text-xl font-semibold capitalize">{activeTab.replace('-', ' ')}</h2>
+            </div>
+            <AuthButton />
+          </div>
+        </header>
 
-            <TabsContent value="featured" className="mt-6">
-              <TourGrid
-                tours={featuredTours}
-                onPlayTour={handlePlayTour}
-                onToggleSave={handleToggleSaveTour}
-                savedTours={myTours}
-              />
-            </TabsContent>
-            <TabsContent value="nearby" className="mt-6">
-              <TourGrid
-                tours={nearbyTours}
-                onPlayTour={handlePlayTour}
-                onToggleSave={handleToggleSaveTour}
-                savedTours={myTours}
-              />
-            </TabsContent>
-            <TabsContent value="categories" className="mt-6">
-               <CategoryGrid
-                categories={categories}
-                tours={tours}
-                onPlayTour={handlePlayTour}
-                onToggleSave={handleToggleSaveTour}
-                savedTours={myTours}
-              />
-            </TabsContent>
-            <TabsContent value="my-tours" className="mt-6">
-              {myTours.length > 0 ? (
-                <TourGrid
-                  tours={myTours}
-                  onPlayTour={handlePlayTour}
-                  onToggleSave={handleToggleSaveTour}
-                  savedTours={myTours}
-                />
-              ) : (
-                <Card className="flex h-64 items-center justify-center border-dashed">
-                  <CardContent className="p-6 text-center text-muted-foreground">
-                    <Heart className="mx-auto h-12 w-12" />
-                    <h3 className="mt-4 text-lg font-semibold">No Saved Tours Yet</h3>
-                    <p className="mt-1 text-sm">Save your favorite tours to find them here.</p>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
-      </main>
+        <main className="flex-1">
+          <div className="container mx-auto px-4 py-8 md:px-6">
+            {renderContent()}
+          </div>
+        </main>
+      </SidebarInset>
 
       {currentTour && (
         <AudioPlayer
