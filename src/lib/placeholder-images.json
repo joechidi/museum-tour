@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "tour-louvre",
+      "description": "The Louvre Museum in Paris",
+      "imageUrl": "https://images.unsplash.com/photo-1554907984-15263bfd63bd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhcnQlMjBtdXNldW18ZW58MHx8fHwxNzU4NzI2MTc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "art museum"
+    },
+    {
+      "id": "tour-colosseum",
+      "description": "The Colosseum in Rome",
+      "imageUrl": "https://images.unsplash.com/photo-1717518215550-df082a0924e0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YW5jaWVudCUyMHJ1aW5zfGVufDB8fHx8MTc1ODc4ODIwMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ancient ruins"
+    },
+    {
+      "id": "tour-van-gogh",
+      "description": "Van Gogh Museum in Amsterdam",
+      "imageUrl": "https://images.unsplash.com/photo-1507643179773-3e975d7ac515?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhcnQlMjBnYWxsZXJ5fGVufDB8fHx8MTc1ODc5MDEyNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "art gallery"
+    },
+    {
+      "id": "tour-acropolis",
+      "description": "The Acropolis in Athens",
+      "imageUrl": "https://images.unsplash.com/photo-1728871789078-4a4428ddbf17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxoaXN0b3JpYyUyMHNpdGV8ZW58MHx8fHwxNzU4ODAwNjU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "historic site"
+    },
+    {
+      "id": "tour-modern-art-ny",
+      "description": "Museum of Modern Art in New York",
+      "imageUrl": "https://images.unsplash.com/photo-1580136607993-fd598cf5c4f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb2Rlcm4lMjBhcnR8ZW58MHx8fHwxNzU4ODAwNjU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern art"
+    },
+    {
+      "id": "tour-history-london",
+      "description": "Natural History Museum in London",
+      "imageUrl": "https://images.unsplash.com/photo-1696832131555-f44f16da0a30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bmF0dXJhbCUyMGhpc3Rvcnl8ZW58MHx8fHwxNzU4ODAwNjU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "natural history"
+    },
+    {
+      "id": "tour-space-houston",
+      "description": "Space Center in Houston",
+      "imageUrl": "https://images.unsplash.com/photo-1654369028832-04b13450c36c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzcGFjZSUyMG11c2V1bXxlbnwwfHx8fDE3NTg4MDA2NTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "space museum"
+    },
+    {
+      "id": "tour-tech-sf",
+      "description": "A tour of Silicon Valley's tech landmarks",
+      "imageUrl": "https://images.unsplash.com/photo-1732115054212-d367eed1b458?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0ZWNobm9sb2d5JTIwY2FtcHVzfGVufDB8fHx8MTc1ODgwMDY1OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "technology campus"
+    }
+  ]
 }

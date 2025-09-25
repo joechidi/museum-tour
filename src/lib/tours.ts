@@ -1,0 +1,103 @@
+import type { TourCategory, Tour } from '@/lib/types';
+import { placeholderImages } from '@/lib/placeholder-images';
+
+export const categories: TourCategory[] = [
+  { id: 'cat-art', name: 'Art & Culture', emoji: '🎨' },
+  { id: 'cat-history', name: 'History', emoji: '🏛️' },
+  { id: 'cat-science', name: 'Science & Tech', emoji: '🔬' },
+  { id: 'cat-nature', name: 'Nature', emoji: '🌳' },
+];
+
+export const tours: Tour[] = [
+  {
+    id: 'tour-louvre',
+    title: 'Louvre Museum Highlights',
+    category: categories[0],
+    duration: 120,
+    distance: 2.5,
+    rating: 4.9,
+    imageUrl: placeholderImages['tour-louvre'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Discover masterpieces of the Louvre, from the Mona Lisa to the Venus de Milo. This tour guides you through the essential artworks of this world-renowned museum, providing rich historical context and artistic insights.',
+  },
+  {
+    id: 'tour-colosseum',
+    title: 'Secrets of the Colosseum',
+    category: categories[1],
+    duration: 90,
+    distance: 1.5,
+    rating: 4.8,
+    imageUrl: placeholderImages['tour-colosseum'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Step back in time to the Roman Empire. This audio tour unveils the architectural marvels and brutal history of the Colosseum, the Forum, and Palatine Hill. Learn about the gladiators, emperors, and citizens who shaped ancient Rome.',
+  },
+  {
+    id: 'tour-van-gogh',
+    title: 'Van Gogh: A Life in Color',
+    category: categories[0],
+    duration: 75,
+    distance: 1.0,
+    rating: 4.9,
+    imageUrl: placeholderImages['tour-van-gogh'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: "Explore the vibrant and tumultuous life of Vincent van Gogh. This tour takes you through the largest collection of his work, revealing the stories behind his iconic paintings like 'Sunflowers' and 'The Potato Eaters'.",
+  },
+  {
+    id: 'tour-acropolis',
+    title: 'Glory of Ancient Athens',
+    category: categories[1],
+    duration: 100,
+    distance: 2.0,
+    rating: 4.7,
+    imageUrl: placeholderImages['tour-acropolis'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Walk in the footsteps of Socrates and Pericles on the Acropolis of Athens. Discover the architectural genius of the Parthenon, the Erechtheion, and the Propylaea, and learn about the birth of democracy and philosophy.',
+  },
+  {
+    id: 'tour-modern-art-ny',
+    title: 'MoMA: Modern Masters',
+    category: categories[0],
+    duration: 90,
+    distance: 1.2,
+    rating: 4.8,
+    imageUrl: placeholderImages['tour-modern-art-ny'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Journey through the evolution of modern art at New York\'s Museum of Modern Art. See seminal works by Picasso, Monet, Warhol, and Pollock, and understand the movements that redefined art in the 20th century.',
+  },
+  {
+    id: 'tour-history-london',
+    title: 'London Natural History',
+    category: categories[3],
+    duration: 80,
+    distance: 1.8,
+    rating: 4.9,
+    imageUrl: placeholderImages['tour-history-london'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'From towering dinosaur skeletons to the intricacies of human evolution, this tour of London\'s Natural History Museum is a journey through life on Earth. A captivating experience for all ages.',
+  },
+  {
+    id: 'tour-space-houston',
+    title: 'Houston, We Have a Podcast',
+    category: categories[2],
+    duration: 150,
+    distance: 3.0,
+    rating: 4.9,
+    imageUrl: placeholderImages['tour-space-houston'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Explore the final frontier at Space Center Houston. This tour covers the history of human spaceflight, from the first Mercury missions to the International Space Station. See historic spacecraft and touch a real moon rock.',
+  },
+  {
+    id: 'tour-tech-sf',
+    title: 'Silicon Valley Revolution',
+    category: categories[2],
+    duration: 120,
+    distance: 5.0,
+    rating: 4.6,
+    imageUrl: placeholderImages['tour-tech-sf'].imageUrl,
+    audioUrl: 'https://storage.googleapis.com/studiopinter/audio/placeholder.mp3',
+    content: 'Tour the heart of the digital world. This guide takes you past the iconic campuses of tech giants and tells the stories of the innovators who changed our lives. Learn about the birth of the personal computer and the internet.',
+  },
+];
+
+export const featuredTours = tours.slice(0, 4);
+export const nearbyTours = tours.slice(4, 8);
