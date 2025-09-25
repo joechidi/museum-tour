@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "Tour": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tour",
+      "type": "object",
+      "description": "Represents a tour with details such as title, description, category, location, audio, and associated media.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the tour entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the tour."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the tour."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category this tour belongs to (e.g., historical, art, nature)."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate of the tour location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate of the tour location."
+        },
+        "audioUrl": {
+          "type": "string",
+          "description": "URL of the audio file associated with the tour.",
+          "format": "uri"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image representing the tour.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "category",
+        "latitude",
+        "longitude",
+        "audioUrl",
+        "imageUrl"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category of tours (e.g., Historical, Art, Nature).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category."
+        },
+        "icon": {
+          "type": "string",
+          "description": "Emoji icon representing the category."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "icon"
+      ]
+    },
+    "UserTour": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserTour",
+      "type": "object",
+      "description": "Represents a user's saved or downloaded tour.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserTour entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserTour)"
+        },
+        "tourId": {
+          "type": "string",
+          "description": "Reference to Tour. (Relationship: Tour 1:N UserTour)"
+        },
+        "downloaded": {
+          "type": "boolean",
+          "description": "Indicates if the tour is downloaded."
+        },
+        "saved": {
+          "type": "boolean",
+          "description": "Indicates if the tour is saved to the user's collection."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "tourId",
+        "downloaded",
+        "saved"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/tours/{tourId}",
+        "definition": {
+          "entityName": "Tour",
+          "schema": {
+            "$ref": "#/backend/entities/Tour"
+          },
+          "description": "Stores tour details. Publicly accessible.",
+          "params": [
+            {
+              "name": "tourId",
+              "description": "The unique identifier for the tour."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores tour categories. Publicly accessible.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userTours/{userTourId}",
+        "definition": {
+          "entityName": "UserTour",
+          "schema": {
+            "$ref": "#/backend/entities/UserTour"
+          },
+          "description": "Stores user's saved tours. Only the user can access their own saved tours.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userTourId",
+              "description": "The unique identifier for the user's tour."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the TourGuide application's features, focusing on scalability, security, and ease of maintenance.  The structure adheres to Authorization Independence by denormalizing data where necessary and segregates data based on access requirements. The data model accounts for collaborative data patterns using membership maps and path-based ownership where appropriate.\n\n**Authorization Independence & QAPs:**\n\nThe `/tours` collection stores tour details. `UserTour` data is stored within the `/users/{userId}/userTours/{userTourId}` collection. This enforces clear ownership and simplifies security rules, as access to a user's saved tours is implicitly granted to the user.\n\nThe `/categories` collection stores category data. They are global and publicly accessible.\n\nThis design avoids `get()` calls in security rules by relying on path-based ownership for `UserTour` entities, ensuring atomic operations and straightforward debugging. Segregation of concerns is achieved by placing user-specific data under the `/users/{userId}` path, while globally accessible data like tours and categories reside in their respective top-level collections. This structure supports secure list operations (QAPs) since rules don't filter based on document data, but rather authorize access based on the user's identity and document paths."
+  }
+}

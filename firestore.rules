@@ -1,0 +1,98 @@
+/**
+ * @fileoverview Firestore Security Rules for TourGuide App
+ *
+ * Core Philosophy:
+ * This ruleset enforces a hybrid security model. Tours and Categories are publicly readable,
+ * while User data and UserTours are strictly private and accessible only to the owning user.
+ *
+ * Data Structure:
+ * - /tours/{tourId}: Public tour information.
+ * - /categories/{categoryId}: Public tour categories.
+ * - /users/{userId}: User profile information.
+ * - /users/{userId}/userTours/{userTourId}: User-specific saved tours.
+ *
+ * Key Security Decisions:
+ * - Tours and categories are publicly readable but only writeable with proper authorization.
+ * - User profiles and their saved tours are accessible only to the authenticated user.
+ * - Listing of user documents is denied to prevent information disclosure.
+ *
+ * Denormalization for Authorization:
+ * - This ruleset relies on path-based authorization for user-specific data. The userId is part of the path,
+ *   avoiding the need for additional document reads to verify ownership.
+ *   For example, the /users/{userId}/userTours/{userTourId} collection implicitly ties a userTour to a specific user.
+ *
+ * Structural Segregation:
+ * - Public data (tours, categories) is stored in top-level collections, while private user data is stored under /users/{userId}.
+ *   This simplifies access control and improves query performance.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows public read access to tour data. Write access is not allowed.
+     * @path /tours/{tourId}
+     * @allow get, list: if true;
+     * @deny create, update, delete: if false;
+     * @principle Allows public read access while restricting write operations.
+     */
+    match /tours/{tourId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows public read access to category data. Write access is not allowed.
+     * @path /categories/{categoryId}
+     * @allow get, list: if true;
+     * @deny create, update, delete: if false;
+     * @principle Allows public read access while restricting write operations.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows a user to read and update their own profile.
+     * @path /users/{userId}
+     * @allow get: if isSignedIn() && isOwner(userId);
+     * @allow create: if isSignedIn() && isOwner(userId);
+     * @allow update: if isSignedIn() && isOwner(userId) && resource != null;
+     * @allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+     * @deny list: if false;
+     * @principle Enforces user-ownership for accessing and modifying user profiles.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId) && resource != null;
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Allows a user to manage their own saved tours.
+     * @path /users/{userId}/userTours/{userTourId}
+     * @allow get, list: if isSignedIn() && isOwner(userId);
+     * @allow create: if isSignedIn() && isOwner(userId);
+     * @allow update: if isSignedIn() && isOwner(userId) && resource != null;
+     * @allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+     * @principle Enforces user-ownership for accessing and modifying user-specific saved tours.
+     */
+    match /users/{userId}/userTours/{userTourId} {
+      allow get, list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId) && resource != null;
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+  }
+}
